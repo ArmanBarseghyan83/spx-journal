@@ -36,7 +36,7 @@ for(const r of ordered){const p=net(r);total+=p;fees+=Number(r.fees||0);premium+
 let equity=capital,peak=capital,dd=0,ddPct=0;
 const dailyCurve=[{date:'Start',value:capital}];
 // Preserve daily drawdown for comparison with Option Omega.
-for(const [date,p] of days){equity+=p;peak=Math.max(peak,equity);dd=Math.max(dd,peak-equity);if(peak>0)ddPct=Math.max(ddPct,(peak-equity)/peak);dailyCurve.push({date,value:equity})}
+for(const [date,p] of days){equity+=p;peak=Math.max(peak,equity);dd=Math.max(dd,peak-equity);if(peak>0)ddPct=Math.max(ddPct,(peak-equity)/peak);dailyCurve.push({date,value:equity,pnl:p})}
 // Plot each realized trade separately, even if multiple trades share a date.
 let running=capital;
 const curve=[{date:'Start',value:capital}];
@@ -45,12 +45,13 @@ for(const r of ordered){const pnl=net(r);running+=pnl;curve.push({date:r.date,va
 return {total,wins,losses,flat,count:rows.length,winRate:rows.length?wins/rows.length:null,factor:negative?positive/negative:positive?Infinity:null,premium,fees,contracts,capture:premium?total/premium:null,avg:rows.length?total/rows.length:null,dd,ddPct,curve,dailyCurve,equity,dayCount:days.size,avgWin:wins?positive/wins:null,avgLoss:losses?-negative/losses:null};
 }
 // Annualized returns use the journal's common calendar period, including idle dates.
+export const MIN_ANNUAL_DAYS=30;
 export function annualizedPerformance(rows,capital,periodRows=rows){
  const dates=periodRows.map(r=>r.date).sort();
  const days=dates.length?(Date.parse(dates.at(-1))-Date.parse(dates[0]))/86400000+1:0;
  const m=metrics(rows,capital);
  let cagr=null,mar=null;
- if(rows.length&&days>=2&&Number.isFinite(capital)&&capital>0&&m.equity>=0&&m.dailyCurve.every(p=>p.value>=0)){
+ if(rows.length&&days>=MIN_ANNUAL_DAYS&&Number.isFinite(capital)&&capital>0&&m.equity>=0&&m.dailyCurve.every(p=>p.value>=0)){
   const rate=Math.pow(m.equity/capital,365.25/days)-1;
   if(Number.isFinite(rate)){cagr=rate;if(m.ddPct>0){const ratio=rate/m.ddPct;if(Number.isFinite(ratio))mar=ratio}}
  }

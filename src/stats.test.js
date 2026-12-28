@@ -40,7 +40,7 @@ test('strategy MAR uses reference capital and common journal date range',()=>{
  assert.ok(Math.abs(a.mar-(Math.pow(1.1,365.25/365)-1)/.1)<1e-12);
 });
 
-test('same-day wins and losses remain separate on the chart, with daily drawdown unchanged',()=>{
+test('trade-level series retained internally, daily chart aggregates same-day results',()=>{
  const rows=[{...record('2027-01-04',400),id:'a',strategy:'ic220'},{...record('2027-01-04',-150),id:'b',strategy:'cs240'}];
  const m=metrics(rows,80000);
  assert.deepEqual(m.curve.map(p=>p.value),[80000,80400,80250]);
@@ -50,7 +50,7 @@ test('same-day wins and losses remain separate on the chart, with daily drawdown
  assert.deepEqual(m.curve.slice(1).map(p=>p.pnl),[400,-150]);
  assert.deepEqual(metrics(upsertTrade(rows,{...rows[0],pnl:500}),80000).curve.map(p=>p.value),[80000,80500,80350]);
 });
-test('chart orders backdated entries by date and retains same-day log order',()=>{
+test('internal trade series orders backdated entries and retains same-day log order',()=>{
  const rows=[{...record('2027-01-05',-100),id:'a'},{...record('2027-01-04',400),id:'b'},{...record('2027-01-05',50),id:'c'}];
  assert.deepEqual(metrics(rows).curve.map(p=>p.value),[0,400,300,350]);
  assert.deepEqual(metrics(rows).curve.slice(1).map(p=>p.id),['b','a','c']);
@@ -66,4 +66,21 @@ test('opening commission fee scales by legs, lots, and configurable rate',()=>{
  assert.equal(calculatedFees('ic220',0,DEFAULT_FEES),null);
  assert.equal(validFeeSettings({...DEFAULT_FEES,cents:-1}),false);
  assert.equal(net({pnl:400,fees:5.60}),394.40);
+});
+
+test('daily chart combines four trades net of fees, including edits and backdated entries',()=>{
+ const rows=[{...record('2027-01-05',350),id:'a',fees:5},{...record('2027-01-05',-200),id:'b',fees:5},{...record('2027-01-05',600),id:'c',fees:5},{...record('2027-01-05',150),id:'d',fees:5},{...record('2027-01-04',100),id:'e'}];
+ assert.deepEqual(metrics(rows,80000).dailyCurve,[{date:'Start',value:80000},{date:'2027-01-04',value:80100,pnl:100},{date:'2027-01-05',value:80980,pnl:880}]);
+ assert.equal(metrics(upsertTrade(rows,{...rows[0],pnl:450}),80000).dailyCurve.at(-1).value,81080);
+});
+
+test('annualized metrics withheld until 30 inclusive calendar days',()=>{
+ const start=record('2026-01-01',3238);
+ for(const end of ['2026-01-02','2026-01-29']){
+  const a=annualizedPerformance([start,record(end,-1006)],80000);
+  assert.equal(a.cagr,null);assert.equal(a.mar,null);assert.ok(a.ddPct>0);
+ }
+ const a=annualizedPerformance([start,record('2026-01-30',-1006)],80000);
+ assert.equal(a.days,30);assert.ok(Math.abs(a.cagr-(Math.pow(82232/80000,365.25/30)-1))<1e-12);
+ assert.ok(Math.abs(a.mar-a.cagr/a.ddPct)<1e-12);
 });

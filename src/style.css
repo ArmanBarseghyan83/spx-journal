@@ -7,9 +7,8 @@
 .chart-key i.loss-dot{background:var(--red)}
 .manage-trades{flex-shrink:0}
 .ledger{scroll-margin-top:18px}
-.ledger table th:first-child,.ledger table td.edit-cell{position:sticky;left:0;z-index:1;background:var(--panel);box-shadow:2px 0 4px #0c111733}
-.ledger table td:nth-child(7){font-weight:400}
-.ledger table td:nth-child(8){font-weight:650}
+
+.ledger table td:nth-child(5){font-weight:650}
 .edit-trade{border:1px solid #8c703e;color:var(--accent);background:#e8b65e10;border-radius:6px;padding:7px 10px;font-weight:650;font-size:12px;white-space:nowrap}
 .edit-trade:hover{background:#e8b65e26}
 .danger{border:1px solid #804956;color:var(--red);background:#f1849110;border-radius:8px;padding:10px;font-size:12px;font-weight:650}
@@ -30,14 +29,14 @@
 .auth-panel h1,.auth-panel h2{margin:0}
 .auth-panel .primary,.auth-panel .secondary{width:100%}
 button:disabled{opacity:.5;cursor:not-allowed}
-.entry-fields{display:contents;border:0;padding:0;margin:0;min-width:0}
+.entry-form{display:block}.entry-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 15px;border:0;padding:0;margin:0;min-width:0;width:100%}
 
 /* Scroll the table after ten visible trades, preserving the column headings. */
 .ledger .table-scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:#465563 #141c25}
 .ledger .table-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .ledger table{border-collapse:separate;border-spacing:0}
 .ledger table thead th{position:sticky;top:0;background:var(--panel);z-index:2}
-.ledger table thead th:first-child{z-index:3}
+
 @media(max-width:650px){.intro-actions{flex-shrink:1}}
 
 .fee-field{display:flex;flex-direction:column;gap:7px;min-width:0}
@@ -45,3 +44,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .fee-toggle{flex-direction:row;align-items:center;font-weight:500;font-size:11px}
 .fee-toggle input{width:auto;accent-color:var(--accent);margin:0}
 .fee-field input[readonly]{color:var(--accent)}
+
+.ledger .table-scroll{position:relative}.table-nav{display:flex;justify-content:space-between;border-top:1px solid var(--border);padding-top:6px;margin-top:6px}.table-nav button{display:grid;place-items:center;background:none;border:0;color:var(--accent);min-width:44px;min-height:44px}.table-nav button:disabled{color:var(--muted);opacity:.45}.entry-fields input,.entry-fields select,.entry-fields textarea{max-width:100%;min-width:0}.entry-fields input[type=date]{display:block;-webkit-appearance:none;appearance:none;min-height:40px}.entry-fields input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}.entry-fields select{text-overflow:ellipsis}.entry-overlay{backdrop-filter:none}.entry-overlay .modal{overscroll-behavior:contain}
+@media(max-width:650px){.equity-line{stroke-width:1.5px}.equity-dot{r:2px}.entry-fields{gap:13px 10px}.entry-overlay{align-items:flex-start;overflow-y:auto;display:block}.entry-overlay .modal{margin:0 auto;max-height:none;overflow:visible}.entry-fields input,.entry-fields select,.entry-fields textarea{font-size:16px}}
+@media(max-width:360px){.entry-fields{grid-template-columns:minmax(0,1fr)}}

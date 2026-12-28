@@ -1,0 +1,6 @@
+December 28, 2026 — daily equity and mobile usability update
+Source update based on supplied spx-journal(1).zip. No database migration.
+Replace src/main.jsx, src/style.css, src/stats.js, src/stats.test.js and README.md in your existing project. Keep your existing .env.local and .git directory. Do not replace your cloud journal or import a backup just to deploy this update.
+Run npm test, npm run build, then use your existing deployment workflow (npm run deploy if using gh-pages).
+16 automated tests passed in the editing environment. Production build could not be verified there because the supplied node_modules contained Windows native dependencies and Linux dependencies could not be downloaded. Test keyboard and scrolling on your iPhone after deployment.
+Account and Platform are hidden in Trade History only; saved data, form fields and CSV exports remain intact.
