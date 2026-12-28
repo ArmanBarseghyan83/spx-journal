@@ -1,0 +1,35 @@
+SPX Journal — cloud update
+==========================
+
+1. In the existing journal, use Settings > Export full backup.
+2. Stop Vite (Ctrl+C in terminal).
+3. Extract this ZIP into the existing spx-journal project, merging the src
+   folder and replacing matching files. Do not replace package.json.
+4. From that project's terminal run:
+   npm install @supabase/supabase-js
+5. Create .env.local in the project root (beside package.json).
+   Copy the two complete lines from Supabase's React / Vite Connect dialog:
+   VITE_SUPABASE_URL=your-project-url
+   VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+   Do not use the database password, secret key, or service_role key.
+   The publishable key is designed to be included in the frontend; privacy
+   depends on the authenticated owner-only row-level security policies.
+6. Run npm start (or npm run dev if you did not add the start script).
+7. Sign in with the email/password you created in Supabase Authentication.
+   The cloud starts empty until you log a trade or import a JSON backup.
+   If you want existing local trades, use Settings > Import backup (replace).
+   Leave test entries out if you want a clean start.
+8. Test one entry, reload, edit, then delete it if it is test data.
+   Check Supabase Table Editor > trading_journal for your saved record.
+   On another device, sign in with the same account and use Refresh to
+   fetch the newest cloud journal. Edits are saved before updating the
+   displayed data. If another device saved first, cancel your edit,
+   refresh, and re-enter it. If a network failure occurs, refresh and check
+   whether the action was saved before retrying.
+9. Do not deploy until local sign-in and data tests pass. Build with the
+   same .env.local when deploying via npm run deploy. Keep local backups.
+
+This update uses the existing trading_journal schema from the setup steps.
+It does not create new tables or change your existing policy settings.
+Your browser-only journal is not overwritten or automatically migrated.
+The login screen offers an export of the previous local journal.
