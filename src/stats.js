@@ -3,6 +3,19 @@ export const STRATEGIES=[
 {id:'ic135',name:'IC 10:35',type:'Iron condor',time:'10:35 AM PT',lots:1,color:'#73b7ff'},
 {id:'cs100',name:'CS 10:00 ↑',type:'Bull put spread',time:'10:00 AM PT',lots:1,color:'#68d3b4'},
 {id:'cs240',name:'CS 11:40 ↓',type:'Bear call spread',time:'After 11:40 AM PT',lots:1,color:'#b7a2f5'}];
+// Commission settings are stored in the journal; each trade keeps its actual fee.
+export const DEFAULT_FEES={cents:70};
+export function validFeeSettings(f){
+ return !!f && Number.isSafeInteger(f.cents) && f.cents>=0 && f.cents<=100000;
+}
+export function calculatedFees(strategy,lots,settings){
+ if(!validFeeSettings(settings)||!Number.isSafeInteger(Number(lots))||Number(lots)<1)return null;
+ const definition=STRATEGIES.find(s=>s.id===strategy);
+ if(!definition)return null;
+ const legs=definition.type==='Iron condor'?4:2;
+ const total=settings.cents*Number(lots)*legs;
+ return Number.isSafeInteger(total)?total/100:null;
+}
 export const net=r=>Number(r.pnl)-Number(r.fees||0);
 export const money=(n,decimals=0)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:decimals,maximumFractionDigits:decimals}).format(n);
 const PACIFIC='America/Los_Angeles';
@@ -43,5 +56,5 @@ export function annualizedPerformance(rows,capital,periodRows=rows){
  }
  return {cagr,mar,days,ddPct:m.ddPct};
 }
-export function validRow(r){return r&&typeof r.id==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&!isNaN(Date.parse(r.date))&&STRATEGIES.some(s=>s.id===r.strategy)&&Number.isFinite(r.pnl)&&Number.isFinite(r.premium)&&r.premium>=0&&Number.isFinite(r.fees)&&r.fees>=0&&Number.isInteger(r.lots)&&r.lots>0&&typeof r.platform==='string'&&typeof r.account==='string'&&typeof r.notes==='string'}
+export function validRow(r){return r&&typeof r.id==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&!isNaN(Date.parse(r.date))&&STRATEGIES.some(s=>s.id===r.strategy)&&Number.isFinite(r.pnl)&&Number.isFinite(r.premium)&&r.premium>=0&&Number.isFinite(r.fees)&&r.fees>=0&&Number.isInteger(r.lots)&&r.lots>0&&typeof r.platform==='string'&&typeof r.account==='string'&&typeof r.notes==='string'&&(r.feeSettings==null||validFeeSettings(r.feeSettings))}
 export function csv(rows){const esc=v=>'"'+String(v??'').replaceAll('"','""')+'"';return ['Date (PT),Strategy,Platform,Account,Contracts,Premium USD,Gross P/L USD,Fees USD,Net P/L USD,Notes',...rows.map(r=>[r.date,STRATEGIES.find(s=>s.id===r.strategy)?.name,r.platform,r.account,r.lots,r.premium,r.pnl,r.fees,net(r),r.notes].map(esc).join(','))].join('\n')}

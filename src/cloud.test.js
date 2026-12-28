@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {initial,readJournal,writeJournal} from './cloud.js';
+import {initial,readJournal,writeJournal,validJournal} from './cloud.js';
 const uid='test-user';
 function fake(result){
  const calls=[];
@@ -29,4 +29,10 @@ test('first write inserts owner, never overwrites another row',async()=>{
  await writeJournal(client,uid,initial,null);
  assert.equal(calls.find(c=>c[0]==='insert')[1].user_id,uid);
  assert.ok(!calls.some(c=>c[0]==='update'));
+});
+
+test('existing journals and configurable commission settings are compatible',()=>{
+ assert.equal(validJournal(initial),true);
+ assert.equal(validJournal({...initial,feeSettings:{cents:70}}),true);
+ assert.equal(validJournal({...initial,feeSettings:{cents:-1}}),false);
 });

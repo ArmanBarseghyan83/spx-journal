@@ -1,4 +1,4 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {metrics,annualizedPerformance,upsertTrade,net,today,clock,STRATEGIES} from './stats.js';
+import {test} from 'node:test';import assert from 'node:assert/strict';import {metrics,annualizedPerformance,upsertTrade,net,today,clock,STRATEGIES,calculatedFees,validFeeSettings,DEFAULT_FEES} from './stats.js';
 test('metrics combine positions, costs and daily drawdown correctly',()=>{let rows=[{date:'2027-01-04',pnl:300,fees:5,premium:300,lots:1},{date:'2027-01-04',pnl:-100,fees:5,premium:300,lots:1},{date:'2027-01-05',pnl:-200,fees:0,premium:300,lots:1},{date:'2027-01-06',pnl:0,fees:0,premium:300,lots:1}];const m=metrics(rows,80000);assert.equal(m.total,-10);assert.equal(m.winRate,.25);assert.equal(m.flat,1);assert.equal(m.dd,200);assert.equal(m.equity,79990);assert.equal(m.curve.length,5);assert.equal(m.dailyCurve.length,4);assert.equal(m.factor,295/305);assert.equal(net(rows[0]),295)});
 test('empty and all-win edge cases',()=>{assert.equal(metrics([],80000).winRate,null);assert.equal(metrics([{date:'2027-01-01',pnl:25,fees:0,premium:50,lots:1}],0).factor,Infinity)});
 
@@ -54,4 +54,16 @@ test('chart orders backdated entries by date and retains same-day log order',()=
  const rows=[{...record('2027-01-05',-100),id:'a'},{...record('2027-01-04',400),id:'b'},{...record('2027-01-05',50),id:'c'}];
  assert.deepEqual(metrics(rows).curve.map(p=>p.value),[0,400,300,350]);
  assert.deepEqual(metrics(rows).curve.slice(1).map(p=>p.id),['b','a','c']);
+});
+
+test('opening commission fee scales by legs, lots, and configurable rate',()=>{
+ assert.equal(calculatedFees('ic220',2,DEFAULT_FEES),5.60);
+ assert.equal(calculatedFees('ic135',1,DEFAULT_FEES),2.80);
+ assert.equal(calculatedFees('cs100',3,DEFAULT_FEES),4.20);
+ assert.equal(calculatedFees('cs240',3,DEFAULT_FEES),4.20);
+ assert.equal(calculatedFees('ic220',2,{cents:80}),6.40);
+ assert.equal(calculatedFees('ic220',2,{...DEFAULT_FEES,cents:0}),0);
+ assert.equal(calculatedFees('ic220',0,DEFAULT_FEES),null);
+ assert.equal(validFeeSettings({...DEFAULT_FEES,cents:-1}),false);
+ assert.equal(net({pnl:400,fees:5.60}),394.40);
 });
